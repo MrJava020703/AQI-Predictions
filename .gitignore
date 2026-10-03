@@ -1,0 +1,11 @@
+.env
+.venv/
+backend/.venv*/
+__pycache__/
+*.py[cod]
+node_modules/
+.npm-cache/
+dist/
+backend/data/*.db
+backend/app/ml/models/*.pkl
+backend/app/ml/models/*.json

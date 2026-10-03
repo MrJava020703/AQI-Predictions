@@ -1,0 +1,2 @@
+-- Development-only city catalogue; observations are obtained via API or labelled fallback mode.
+INSERT INTO cities (city_name,country,latitude,longitude) VALUES ('Delhi','India',28.6139,77.2090),('Noida','India',28.5355,77.3910),('Mumbai','India',19.0760,72.8777),('Bangalore','India',12.9716,77.5946),('Hyderabad','India',17.3850,78.4867),('Kolkata','India',22.5726,88.3639),('Chennai','India',13.0827,80.2707),('Pune','India',18.5204,73.8567);
