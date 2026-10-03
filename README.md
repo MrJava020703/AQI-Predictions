@@ -39,6 +39,16 @@ npm.cmd run dev
 
 Open `http://localhost:5173`; FastAPI Swagger is at `http://localhost:8000/docs`.
 
+## Deploy on Render
+
+1. Push this repository to GitHub, then create a Render Blueprint from `render.yaml`. It deploys the FastAPI backend from `backend/` and generates `JWT_SECRET` automatically.
+2. When the backend deployment completes, copy its public URL, for example `https://your-api.onrender.com`.
+3. Create a Render **Static Site** for the `frontend/` directory with build command `npm install && npm run build` and publish directory `dist`.
+4. Add the static site's build-time environment variable `VITE_API_URL` with value `https://your-api.onrender.com/api`.
+5. In the backend Render service, set `CORS_ORIGINS` to the static site's URL, for example `https://your-site.onrender.com`, then redeploy the backend.
+
+The default SQLite database is suitable for a demo, but its data can reset on redeployment. Use a managed database for persistent production data.
+
 ## ML training
 
 The model does not invent forecasts. Collect at least 40 timestamped readings, then from the repository root run:
