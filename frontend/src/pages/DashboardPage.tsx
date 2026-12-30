@@ -22,16 +22,29 @@ import AQIGauge from '../components/dashboard/AQIGauge';
 import { TrendAreaChart } from '../components/charts/AQICharts';
 import { DataBadge, ErrorBanner, LoadingDashboard } from '../components/common/States';
 
+function readDashboardCache<T>(key: string): T | null {
+  try {
+    const value = sessionStorage.getItem(key);
+    return value ? (JSON.parse(value) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function dashboardCacheKey(kind: string, location: { latitude: number; longitude: number }) {
+  return `aerosense_dashboard_${kind}_${location.latitude.toFixed(4)}_${location.longitude.toFixed(4)}`;
+}
+
 export default function DashboardPage() {
   const { location, refreshIntervalSec } = useApp();
-  const [current, setCurrent] = useState<CurrentAQIResponse | null>(null);
-  const [history, setHistory] = useState<HistoryResponse | null>(null);
-  const [forecast, setForecast] = useState<ForecastResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [current, setCurrent] = useState<CurrentAQIResponse | null>(() => readDashboardCache(dashboardCacheKey('current', location)));
+  const [history, setHistory] = useState<HistoryResponse | null>(() => readDashboardCache(dashboardCacheKey('history', location)));
+  const [forecast, setForecast] = useState<ForecastResponse | null>(() => readDashboardCache(dashboardCacheKey('forecast', location)));
+  const [loading, setLoading] = useState(() => !readDashboardCache(dashboardCacheKey('current', location)));
   const [error, setError] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
-    setLoading(true);
+    setLoading(!readDashboardCache(dashboardCacheKey('current', location)));
     setError(null);
     try {
       const [c, h, f] = await Promise.all([
@@ -42,6 +55,13 @@ export default function DashboardPage() {
       setCurrent(c);
       setHistory(h);
       setForecast(f);
+      try {
+        sessionStorage.setItem(dashboardCacheKey('current', location), JSON.stringify(c));
+        sessionStorage.setItem(dashboardCacheKey('history', location), JSON.stringify(h));
+        if (f) sessionStorage.setItem(dashboardCacheKey('forecast', location), JSON.stringify(f));
+      } catch {
+        // The live dashboard still works when browser storage is unavailable.
+      }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message;
       setError(msg || 'Could not reach the AeroSense API. Ensure the backend server is running.');
